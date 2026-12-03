@@ -22,6 +22,11 @@ type UserRoadmap = {
   roadmap_steps: RoadmapStep[];
 };
 
+type BeginnerRoadmapStepCount = {
+  instruments: { slug: string } | { slug: string }[] | null;
+  roadmap_steps: { id: number }[] | null;
+};
+
 type RoadmapProgress = {
   roadmap: UserRoadmap;
   currentStep: RoadmapStep;
@@ -79,7 +84,6 @@ const instruments: Instrument[] = [
     name: "Guitar",
     description: "Chords, strumming, and your first songs",
     roadmap: "Beginner roadmap",
-    steps: 12,
     icon: "guitar",
   },
   {
@@ -87,7 +91,6 @@ const instruments: Instrument[] = [
     name: "Piano",
     description: "From middle C to playing with both hands",
     roadmap: "Beginner roadmap",
-    steps: 10,
     icon: "piano",
   },
   {
@@ -95,7 +98,6 @@ const instruments: Instrument[] = [
     name: "Drums",
     description: "Grip, steady beats, and your first fills",
     roadmap: "Beginner roadmap",
-    steps: 8,
     icon: "drums",
   },
 ];
@@ -185,6 +187,9 @@ function getErrorMessage(error: unknown) {
 
 export default function HomeScreen() {
   const user = useUser();
+  const [instrumentStepCounts, setInstrumentStepCounts] = useState<Record<string, number>>({});
+  const [instrumentStepCountsLoading, setInstrumentStepCountsLoading] = useState(true);
+  const [instrumentStepCountsError, setInstrumentStepCountsError] = useState<string | null>(null);
   const [roadmapProgress, setRoadmapProgress] = useState<RoadmapProgress | null>(null);
   const [progressLoading, setProgressLoading] = useState(true);
   const [progressError, setProgressError] = useState<string | null>(null);
@@ -194,6 +199,42 @@ export default function HomeScreen() {
   const [spotlightResource, setSpotlightResource] = useState<SpotlightResource | null>(null);
   const [spotlightLoading, setSpotlightLoading] = useState(true);
   const [spotlightError, setSpotlightError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadInstrumentStepCounts() {
+      const { data, error } = await supabase
+        .from("roadmaps")
+        .select("instruments!inner(slug), roadmap_steps(id)")
+        .eq("level", "beginner");
+
+      if (!active) return;
+      if (error) throw error;
+
+      const counts: Record<string, number> = Object.fromEntries(instruments.map(({ id }) => [id, 0]));
+      for (const roadmap of (data ?? []) as BeginnerRoadmapStepCount[]) {
+        const instrument = firstRelation(roadmap.instruments);
+        if (instrument && instrument.slug in counts) {
+          counts[instrument.slug] = (counts[instrument.slug] ?? 0) + (roadmap.roadmap_steps?.length ?? 0);
+        }
+      }
+
+      setInstrumentStepCounts(counts);
+    }
+
+    loadInstrumentStepCounts()
+      .catch((error: unknown) => {
+        if (active) setInstrumentStepCountsError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setInstrumentStepCountsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -367,9 +408,19 @@ export default function HomeScreen() {
         <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Choose your instrument</p>
         <div className="grid gap-3 md:grid-cols-3">
           {instruments.map((instrument) => (
-            <InstrumentCard key={instrument.id} instrument={instrument} />
+            <InstrumentCard
+              key={instrument.id}
+              instrument={instrument}
+              stepCount={instrumentStepCounts[instrument.id]}
+              stepCountLoading={instrumentStepCountsLoading}
+            />
           ))}
         </div>
+        {instrumentStepCountsError && (
+          <p className="mt-3 text-[10px] text-red-600" role="alert">
+            Unable to load instrument step counts: {instrumentStepCountsError}
+          </p>
+        )}
         <p className="mt-3 text-[10px] text-slate-400">
           More instruments coming soon: bass, violin, and vocals.
         </p>

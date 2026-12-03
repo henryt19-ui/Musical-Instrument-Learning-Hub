@@ -3,12 +3,19 @@ export type Instrument = {
   name: string;
   description: string;
   roadmap: string;
-  steps: number;
   icon: string;
 };
 
 // Selecting a card opens that instrument's beginner roadmap.
-export default function InstrumentCard({ instrument }: { instrument: Instrument }) {
+export default function InstrumentCard({
+  instrument,
+  stepCount,
+  stepCountLoading,
+}: {
+  instrument: Instrument;
+  stepCount: number | undefined;
+  stepCountLoading: boolean;
+}) {
   const iconKey = `${instrument.name} ${instrument.icon}`.toLowerCase();
   const iconSrc = iconKey.includes("guitar")
     ? "/figma-icons/guitar.svg"
@@ -30,7 +37,7 @@ export default function InstrumentCard({ instrument }: { instrument: Instrument 
         <span className="block text-sm font-extrabold text-slate-900">{instrument.name}</span>
         <span className="mt-0.5 block text-[10px] leading-snug text-slate-500">{instrument.description}</span>
         <span className="mt-1 block text-[9px] font-semibold leading-tight text-emerald-800">
-          {instrument.roadmap} · {instrument.steps} steps
+          {instrument.roadmap} · {stepCountLoading ? "Loading steps..." : stepCount === undefined ? "Step count unavailable" : `${stepCount} steps`}
         </span>
       </span>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-sm text-pink-600 shadow-sm transition group-hover:bg-pink-600 group-hover:text-white" aria-hidden="true">
