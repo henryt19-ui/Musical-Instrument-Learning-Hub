@@ -64,22 +64,21 @@ export default function LoginSignupScreen() {
               ? "Log in to pick up your roadmap where you left off."
               : "Create an account to save your musical progress."}
           </p>
-
           <form className="legato-auth-form" onSubmit={submitForm}>
-            <label className="legato-field">
-              <span className="legato-field-label">Name</span>
-              <span className="legato-field-hint">(sign up only)</span>
-              <input
-                type="text"
-                autoComplete="name"
-                placeholder="Your name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                required={mode === "signup"}
-                disabled={mode === "login"}
-                aria-label="Name (sign up only)"
-              />
-            </label>
+          {mode === "signup" && (
+              <label className="legato-field">
+                <span className="legato-field-label">Name</span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  required
+                  aria-label="Name"
+                />
+              </label>
+            )}
             <label className="legato-field">
               <span className="legato-field-label">Email</span>
               <input
@@ -112,22 +111,6 @@ export default function LoginSignupScreen() {
               {mode === "login" ? "Log in" : "Sign up"}
             </button>
           </form>
-
-          <div className="legato-divider"><span>or</span></div>
-          <button
-            type="button"
-            className="legato-provider-button"
-            onClick={() => setMessage("Third-party sign-in is not configured yet. The team needs to select an identity provider.")}
-          >
-            <span className="legato-provider-symbol" aria-hidden="true">G</span>
-            Continue with [Provider]
-          </button>
-          <p className="legato-auth-terms">
-            By signing up you agree to our{" "}
-            <button type="button" onClick={() => setMessage("Terms of Service have not been added by the project team yet.")}>Terms</button>
-            {" "}and{" "}
-            <button type="button" onClick={() => setMessage("The Privacy Policy has not been added by the project team yet.")}>Privacy Policy</button>.
-          </p>
           <p className="legato-auth-message" role="status" aria-live="polite">{message}</p>
         </section>
         <a href="/" className="legato-back-link">← Back to home</a>
