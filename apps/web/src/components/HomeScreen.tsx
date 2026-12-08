@@ -534,7 +534,7 @@ export default function HomeScreen() {
         </div>
       </section>
 
-      {/* The metronome is presented as available; the remaining tools are marked coming soon. */}
+      {/* Practice tools: metronome and ear training. */}
       <section className="mt-7 grid gap-5 lg:grid-cols-2">
         <div>
           <SectionHeading
@@ -550,22 +550,14 @@ export default function HomeScreen() {
             </span>
             <span className="rounded-full bg-teal-800 px-3 py-1.5 text-[9px] font-semibold text-white">Open metronome</span>
           </a>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {[
-              { name: "Tuner", description: "Be in tune with your mix", icon: "♧" },
-              { name: "Chord Library", description: "Look up any chord shape", icon: "▦" },
-              { name: "Ear Training", description: "Hear notes and chords", icon: "♫" },
-            ].map((tool) => (
-              <a key={tool.name} href={`/practice-tools/${tool.name.toLowerCase().replace(/\s+/g, "-")}`} className="min-h-20 rounded-xl border border-dashed border-slate-200 bg-white/70 p-2.5 transition hover:border-teal-300 hover:bg-white">
-                <span className="flex items-center justify-between gap-1">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-100 text-sm text-violet-600" aria-hidden="true">{tool.icon}</span>
-                  <span className="rounded-full bg-violet-100 px-1.5 py-1 text-[7px] font-semibold uppercase tracking-wide text-slate-500">Coming soon</span>
-                </span>
-                <span className="mt-2 block text-[10px] font-semibold text-slate-800">{tool.name}</span>
-                <span className="mt-0.5 block text-[9px] leading-snug text-slate-500">{tool.description}</span>
-              </a>
-            ))}
-          </div>
+          <a href="/practice-tools/ear-training" className="mt-2 flex min-h-20 items-center gap-3 rounded-xl bg-white p-3 shadow-md transition hover:shadow-lg">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-100 text-xl text-violet-700" aria-hidden="true">♫</span>
+            <span className="flex-1">
+              <span className="block text-xs font-semibold">Ear Training</span>
+              <span className="block text-[10px] text-slate-500">Listen to a note and identify its pitch</span>
+            </span>
+            <span className="rounded-full bg-violet-800 px-3 py-1.5 text-[9px] font-semibold text-white">Start quiz</span>
+          </a>
         </div>
 
         <div>
