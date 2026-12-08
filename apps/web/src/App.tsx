@@ -8,6 +8,7 @@ import LoginSignupScreen from "./components/LoginSignupScreen";
 import RoadmapScreen from "./components/RoadmapScreen";
 import RoadmapStepScreen from "./components/RoadmapStepScreen";
 import PracticeToolsScreen from "./components/practicetools";
+import EarTrainingScreen from "./components/EarTrainingScreen";
 import ResourcesScreen from "./components/resources";
 import "./styles/legato-screens.css";
 
@@ -25,7 +26,8 @@ export default function App() {
     return path.includes("/steps/") ? <RoadmapStepScreen /> : <RoadmapScreen />;
   }
   if (path.startsWith("/roadmap/") || path.startsWith("/roadmaps/")) return <RoadmapStepScreen />;
-  if (path === "/practice-tools") return <PracticeToolsScreen />;
+  if (path === "/practice-tools/ear-training") return <EarTrainingScreen />;
+  if (path === "/practice-tools" || path.startsWith("/practice-tools/")) return <PracticeToolsScreen />;
   if (path === "/resources" || path.startsWith("/resources/")) return <ResourcesScreen />;
 
   // Preserve the existing home screen built by another team member.

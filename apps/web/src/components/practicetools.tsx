@@ -116,12 +116,10 @@ export default function PracticeToolsScreen() {
             </span>
             <span>Metronome</span>
           </button>
-          {["[Tool name]", "[Tool name]", "[Tool name]"].map((tool) => (
-            <button type="button" className="practice-tool-option" key={tool} disabled>
-              <span>{tool}</span>
-              <span className="practice-coming-soon">Soon</span>
-            </button>
-          ))}
+          <a href="/practice-tools/ear-training" className="practice-tool-option">
+            <span aria-hidden="true">♫</span>
+            <span>Ear Training</span>
+          </a>
         </aside>
 
         <section className="practice-tool-main" aria-labelledby="practice-tool-title">

@@ -115,19 +115,15 @@ export default function RoadmapScreen() {
     let active = true;
 
     async function checkFavorite() {
-      if (!roadmap) return;
-
-      setFavoriteLoading(true);
+      setFavoriteSaved(false);
       setFavoriteMessage("");
       setLoginRequired(false);
+      setFavoriteLoading(false);
 
+      if (!roadmap || authLoading || !user) return;
+
+      setFavoriteLoading(true);
       try {
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError) throw userError;
-        if (!user) {
-          if (active) setFavoriteSaved(false);
-          return;
-        }
 
         const { data, error } = await supabase
           .from("favorite_roadmaps")
@@ -151,7 +147,7 @@ export default function RoadmapScreen() {
     return () => {
       active = false;
     };
-  }, [roadmap?.id]);
+  }, [roadmap?.id, user?.id, authLoading]);
 
   useEffect(() => {
     let active = true;
@@ -198,16 +194,22 @@ export default function RoadmapScreen() {
   const nextStepHref = nextStep && roadmap ? "/roadmap/" + nextStep.position + "?roadmapId=" + roadmap.id : "#steps";
 
   async function toggleFavorite() {
-    if (!roadmap) return;
+    if (!roadmap || authLoading) return;
 
     setFavoriteLoading(true);
     setFavoriteMessage("");
     setLoginRequired(false);
 
     try {
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      if (userError) throw userError;
       if (!user) {
+        setLoginRequired(true);
+        setFavoriteMessage("Log in to save roadmaps to your library.");
+        return;
+      }
+
+      const { data: { user: verifiedUser }, error: userError } = await supabase.auth.getUser();
+      if (userError && userError.name !== "AuthSessionMissingError") throw userError;
+      if (!verifiedUser) {
         setLoginRequired(true);
         setFavoriteMessage("Log in to save roadmaps to your library.");
         return;
@@ -217,7 +219,7 @@ export default function RoadmapScreen() {
         const { error } = await supabase
           .from("favorite_roadmaps")
           .delete()
-          .eq("user_id", user.id)
+          .eq("user_id", verifiedUser.id)
           .eq("roadmap_id", roadmap.id);
         if (error) throw error;
         setFavoriteSaved(false);
@@ -226,7 +228,7 @@ export default function RoadmapScreen() {
         const { error } = await supabase
           .from("favorite_roadmaps")
           .upsert(
-            { user_id: user.id, roadmap_id: roadmap.id },
+            { user_id: verifiedUser.id, roadmap_id: roadmap.id },
             { onConflict: "user_id,roadmap_id", ignoreDuplicates: true },
           );
         if (error) throw error;
@@ -370,7 +372,7 @@ export default function RoadmapScreen() {
             <button
               type="button"
               onClick={toggleFavorite}
-              disabled={favoriteLoading}
+              disabled={favoriteLoading || authLoading}
               aria-pressed={favoriteSaved}
               className="bg-white text-gray-700 font-semibold py-3 px-6 rounded-full border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 w-full disabled:cursor-wait disabled:opacity-60"
             >
