@@ -102,31 +102,6 @@ const instruments: Instrument[] = [
   },
 ];
 
-// Suggested next-step roadmaps shown below the learning tools.
-const roadmaps = [
-  {
-    instrument: "Guitar",
-    title: "Barre Chords and Beyond",
-    description: "Barre chords, fingerpicking and songs with faster changes.",
-    steps: 10,
-    href: "/roadmaps/guitar-barre-chords",
-  },
-  {
-    instrument: "Piano",
-    title: "Hands Together",
-    description: "Chord accompaniment, simple melodies and reading both clefs.",
-    steps: 10,
-    href: "/roadmaps/piano-hands-together",
-  },
-  {
-    instrument: "Drums",
-    title: "Grooves and Fills",
-    description: "Rock, funk and shuffle beats, plus fills that flow.",
-    steps: 8,
-    href: "/roadmaps/drums-grooves",
-  },
-] as const;
-
 // Shared title treatment for homepage sections, with optional subtitle and destination link.
 function SectionHeading({
   title,
@@ -596,28 +571,6 @@ export default function HomeScreen() {
         </div>
       </section>
 
-      {/* Static recommendations provide future roadmap-link integration points. */}
-      <section className="mt-7">
-        <SectionHeading
-          title="Level Up Next"
-          color="from-purple-600 to-blue-600"
-          action={{ label: "All roadmaps", href: "/roadmaps" }}
-        />
-        <div className="grid gap-3 md:grid-cols-3">
-          {roadmaps.map((roadmap) => (
-            <a key={roadmap.title} href={roadmap.href} className="rounded-xl bg-white p-4 shadow-md transition hover:-translate-y-1 hover:shadow-lg">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-amber-100 px-2 py-1 text-[9px] font-semibold text-amber-800">Intermediate</span>
-                <span className="text-[9px] text-slate-500">{roadmap.steps} steps</span>
-              </div>
-              <p className="mt-2 text-[9px] font-bold uppercase tracking-wide text-slate-500">{roadmap.instrument}</p>
-              <h3 className="mt-1 text-sm font-extrabold leading-tight text-slate-900">{roadmap.instrument}: {roadmap.title}</h3>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-500">{roadmap.description}</p>
-              <span className="mt-3 block text-[10px] font-semibold text-pink-600">View roadmap →</span>
-            </a>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }

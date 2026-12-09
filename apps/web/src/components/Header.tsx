@@ -16,7 +16,6 @@ export default function Header({ variant = "compact" }: HeaderProps) {
           <div className="order-3 flex w-full flex-wrap items-center justify-end gap-x-6 gap-y-2 sm:order-none sm:w-auto sm:flex-nowrap">
             {/* These paths are integration points for the corresponding feature pages. */}
             <nav aria-label="Main navigation" className="flex gap-x-5 overflow-x-auto pb-1 text-[11px] font-medium sm:pb-0">
-              <a href="/instruments" className="whitespace-nowrap transition hover:text-white/75">Instruments</a>
               <a href="/roadmaps" className="whitespace-nowrap transition hover:text-white/75">Roadmaps</a>
               <a href="/resources" className="whitespace-nowrap transition hover:text-white/75">Resources</a>
               <a href="/practice-tools" className="whitespace-nowrap transition hover:text-white/75">Practice Tools</a>
